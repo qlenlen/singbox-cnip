@@ -69,7 +69,7 @@ GitHub 对长期无活动的仓库会暂停定时任务；本仓库每次运行�
 | `cnip.srs` | 最终产物，sing-box binary 规则集 |
 | `cnip.json` | 对应的明文规则集，便于审阅与自行二次加工 |
 | `targets.txt` | 需要剔除真实 IP 的域名列表，每行一个 |
-| `data/resolved.json` | 最近一次解析结果、剔除的 IP、上游校验和与产物哈希 |
+| `data/resolved.json` | 最近一次内容变更时的解析明细、剔除的 IP、上游校验和与产物哈希 |
 | `scripts/update.py` | 完整生成与校验逻辑，仅依赖 Python 标准库 + sing-box CLI |
 
 ## 本地生成
