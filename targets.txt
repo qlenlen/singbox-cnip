@@ -1,0 +1,2 @@
+# 需要从 cnip 中剔除真实 IP 的域名，每行一个，支持 # 注释
+mini.ecnu-api2.ziyun188.com

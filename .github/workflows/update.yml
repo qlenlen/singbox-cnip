@@ -1,0 +1,80 @@
+name: Update cnip.srs
+
+on:
+  schedule:
+    # 每 3 小时运行一次（UTC 时间，GitHub 可能推迟几分钟到几十分钟）
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cnip
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache sing-box binary
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: sing-box-${{ runner.os }}-${{ runner.arch }}-1.14.7
+
+      - name: Regenerate cnip.srs
+        run: python3 scripts/update.py
+
+      - name: Commit and push when the result changed
+        id: commit
+        run: |
+          set -euo pipefail
+          changed=false
+          if ! git diff --quiet -- cnip.srs cnip.json; then
+            changed=true
+          fi
+          old=$(git show HEAD:data/resolved.json 2>/dev/null | jq -S '[.excluded_ips, .upstream.sha256]' || echo missing)
+          new=$(jq -S '[.excluded_ips, .upstream.sha256]' data/resolved.json)
+          if [ "$old" != "$new" ]; then
+            changed=true
+          fi
+
+          if [ "$changed" = "false" ]; then
+            echo "No semantic change; nothing to commit."
+            git checkout -- cnip.srs cnip.json data/resolved.json
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ips=$(jq -r '.excluded_ips | join(", ")' data/resolved.json)
+          cidrs=$(jq -r '.output.cidrs' data/resolved.json)
+          git add cnip.srs cnip.json data/resolved.json
+          git commit -m "chore: refresh cnip.srs (${cidrs} CIDRs; excluding ${ips})"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to the rolling release
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view rolling >/dev/null 2>&1; then
+            gh release upload rolling cnip.srs --clobber
+          else
+            gh release create rolling cnip.srs \
+              --title "cnip.srs (latest)" \
+              --notes "Auto-generated from DustinWin/ruleset_geodata every 3 hours, with the IPs of the hostnames in targets.txt removed. Stable URL: https://github.com/qlenlen/singbox-cnip/releases/latest/download/cnip.srs"
+          fi

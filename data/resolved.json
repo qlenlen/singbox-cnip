@@ -1,0 +1,65 @@
+{
+  "updated_at": "2026-12-04T03:36:59Z",
+  "singbox_version": "1.14.7",
+  "targets_file": "targets.txt",
+  "upstream": {
+    "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cnip.srs",
+    "sha256": "bdb170105589b518de349a79a99b095dd94c6ba4f73f2584ce01bd31620a2f1e",
+    "cidrs": 6130
+  },
+  "resolution": {
+    "mini.ecnu-api2.ziyun188.com": {
+      "A": [
+        "150.158.44.254"
+      ],
+      "AAAA": [],
+      "sources": {
+        "alidns": {
+          "A": [
+            "150.158.44.254"
+          ],
+          "AAAA": [],
+          "error": null
+        },
+        "dnspod": {
+          "A": [
+            "150.158.44.254"
+          ],
+          "AAAA": [],
+          "error": null
+        },
+        "google": {
+          "A": [
+            "150.158.44.254"
+          ],
+          "AAAA": [],
+          "error": null
+        },
+        "cloudflare": {
+          "A": [
+            "150.158.44.254"
+          ],
+          "AAAA": [],
+          "error": null
+        },
+        "system": {
+          "A": [
+            "150.158.44.254"
+          ],
+          "AAAA": [],
+          "error": null
+        }
+      }
+    }
+  },
+  "excluded_ips": [
+    "150.158.44.254"
+  ],
+  "output": {
+    "cidrs": 6145,
+    "sha256": "87250b1ce2a4883525772221192056e1e15e85c6becae69aca17b768476a2142",
+    "bytes": 23548,
+    "prefixes_removed": 1,
+    "prefixes_added": 16
+  }
+}
