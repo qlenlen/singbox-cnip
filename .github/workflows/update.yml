@@ -67,14 +67,16 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Publish to the rolling release
-        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view rolling >/dev/null 2>&1; then
-            gh release upload rolling cnip.srs --clobber
-          else
+          set -euo pipefail
+          if ! gh release view rolling >/dev/null 2>&1; then
             gh release create rolling cnip.srs \
               --title "cnip.srs (latest)" \
               --notes "Auto-generated from DustinWin/ruleset_geodata every 3 hours, with the IPs of the hostnames in targets.txt removed. Stable URL: https://github.com/qlenlen/singbox-cnip/releases/latest/download/cnip.srs"
+          elif [ "${{ steps.commit.outputs.changed }}" = "true" ]; then
+            gh release upload rolling cnip.srs --clobber
+          else
+            echo "Rule set unchanged; release asset already up to date."
           fi
