@@ -3,8 +3,8 @@
 
 Every run:
 
-1. resolves the hostnames listed in ``targets.txt`` through several DNS
-   providers (DoH) and the system resolver;
+1. resolves the hostnames listed in ``targets.txt`` through AliDNS and
+   DNSPod (DoH), taking the union of both answers;
 2. downloads the upstream ``cnip.srs`` (DustinWin/ruleset_geodata);
 3. decompiles it with the official ``sing-box`` CLI;
 4. removes the resolved real IPs from the CIDR list, splitting a covering
@@ -22,7 +22,6 @@ import ipaddress
 import json
 import os
 import platform
-import socket
 import subprocess
 import sys
 import tarfile
@@ -51,16 +50,6 @@ DOH_PROVIDERS = [
         "name": "dnspod",
         "url": "https://doh.pub/dns-query?name={name}&type={type}",
         "headers": {},
-    },
-    {
-        "name": "google",
-        "url": "https://dns.google/resolve?name={name}&type={type}",
-        "headers": {},
-    },
-    {
-        "name": "cloudflare",
-        "url": "https://cloudflare-dns.com/dns-query?name={name}&type={type}",
-        "headers": {"accept": "application/dns-json"},
     },
 ]
 
@@ -119,19 +108,6 @@ def doh_query(provider: dict, host: str, record_type: str) -> list[str]:
     return addresses
 
 
-def system_resolve(host: str) -> list[str]:
-    addresses: list[str] = []
-    for family in (socket.AF_INET, socket.AF_INET6):
-        try:
-            for info in socket.getaddrinfo(host, None, family, socket.SOCK_STREAM):
-                normalized = normalize_ip(info[4][0])
-                if normalized is not None:
-                    addresses.append(normalized)
-        except OSError:
-            continue
-    return addresses
-
-
 def resolve_host(host: str, details: dict) -> set[str]:
     found: set[str] = set()
     sources = details.setdefault(host, {"A": [], "AAAA": [], "sources": {}})
@@ -150,21 +126,6 @@ def resolve_host(host: str, details: dict) -> set[str]:
         except Exception as exc:  # noqa: BLE001 - one provider failing is fine
             per_provider["error"] = str(exc)
             print(f"  ! {provider['name']}: {exc}", file=sys.stderr)
-
-    try:
-        addresses = sorted(set(system_resolve(host)))
-    except Exception as exc:  # noqa: BLE001
-        addresses = []
-        print(f"  ! system resolver: {exc}", file=sys.stderr)
-    if addresses:
-        sources["sources"]["system"] = {
-            "A": [a for a in addresses if ":" not in a],
-            "AAAA": [a for a in addresses if ":" in a],
-            "error": None,
-        }
-        sources["A"] = sorted(set(sources["A"]) | {a for a in addresses if ":" not in a})
-        sources["AAAA"] = sorted(set(sources["AAAA"]) | {a for a in addresses if ":" in a})
-        found.update(addresses)
 
     return found
 

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T03:36:59Z",
+  "updated_at": "2026-12-04T03:50:31Z",
   "singbox_version": "1.14.7",
   "targets_file": "targets.txt",
   "upstream": {
@@ -22,27 +22,6 @@
           "error": null
         },
         "dnspod": {
-          "A": [
-            "150.158.44.254"
-          ],
-          "AAAA": [],
-          "error": null
-        },
-        "google": {
-          "A": [
-            "150.158.44.254"
-          ],
-          "AAAA": [],
-          "error": null
-        },
-        "cloudflare": {
-          "A": [
-            "150.158.44.254"
-          ],
-          "AAAA": [],
-          "error": null
-        },
-        "system": {
           "A": [
             "150.158.44.254"
           ],
