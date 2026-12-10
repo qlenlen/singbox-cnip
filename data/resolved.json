@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-09T11:35:37Z",
+  "updated_at": "2026-12-10T18:26:47Z",
   "singbox_version": "1.14.7",
   "targets_file": "targets.txt",
   "upstream": {
     "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cnip.srs",
-    "sha256": "78761a2cfa159dfda92c7ca8b3f0650c2330191d862a06ff45b590c11a237798",
-    "cidrs": 6110
+    "sha256": "66ae1c284506326e9e644ad529c19f279767113794e607685d77ff8d7200d66a",
+    "cidrs": 6106
   },
   "resolution": {
     "mini.ecnu-api2.ziyun188.com": {
@@ -35,9 +35,9 @@
     "150.158.44.254"
   ],
   "output": {
-    "cidrs": 6125,
-    "sha256": "b3db2df7e5ed04c6733007fc8bd5d9c7bbe20133a6c1c14a25d889bfa330512e",
-    "bytes": 23464,
+    "cidrs": 6121,
+    "sha256": "f539d71347650bc98bb5eb96aeed237dd833ccf80d36c4edc96ccc4efc4de35d",
+    "bytes": 23437,
     "prefixes_removed": 1,
     "prefixes_added": 16
   }
